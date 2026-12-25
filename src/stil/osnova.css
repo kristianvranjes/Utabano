@@ -18,11 +18,11 @@ img { max-width: 100%; height: auto; display: block }
 .preskoci { position: absolute; left: -999px; background: var(--bijela); padding: .8rem 1rem; z-index: 10 }
 .preskoci:focus { left: .5rem; top: .5rem }
 
-.zaglavlje { background: var(--suma); color: var(--bijela); display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .4rem var(--rub) }
+.zaglavlje { background: var(--suma); color: var(--bijela); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: .5rem; padding: .4rem var(--rub) }
 .zaglavlje :focus-visible { outline-color: var(--bijela) }
 .logo { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; text-decoration: none; display: flex; align-items: center; gap: .5rem; min-height: 48px }
 .markacija { width: 1.15rem; height: 1.15rem; border-radius: 50%; background: #fff; border: .32rem solid #ff3b50 }
-.zaglavlje nav { display: flex; align-items: center }
+.zaglavlje nav { display: flex; flex-wrap: wrap; align-items: center }
 .zaglavlje nav a { min-height: 48px; display: flex; align-items: center; padding: 0 .65rem; text-decoration: none; font-weight: 600; font-size: 1rem }
 .zaglavlje nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px }
 .zaglavlje nav .hitno { background: #fff; color: #a80d22; border-radius: 6px; min-height: 44px; margin-left: .35rem; font-weight: 750; white-space: nowrap }

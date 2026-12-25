@@ -100,3 +100,15 @@ for (const put of ['./', 'rute/bliznec-sljeme/', 'hitno/', 'tezina/', 'pravila/'
     expect(hitno.x + hitno.width).toBeLessThan(page.viewportSize()!.width)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
+
+test('mali zaslon i širok font: ništa ne izlazi s ekrana', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const put of ['./', 'rute/bliznec-sljeme/', 'hitno/', 'tezina/']) {
+    await page.goto(put)
+    await page.addStyleTag({ content: ':root { font-family: Verdana, "DejaVu Sans", sans-serif !important }' })
+    const izvan = await page.evaluate(() => [...document.querySelectorAll('header a, main a.gumb, main button.gumb, h1, input, select')]
+      .filter((e) => e.getBoundingClientRect().right > 320 && !e.closest('.karta')).map((e) => e.outerHTML.slice(0, 80)))
+    expect(izvan, put).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), put).toBeLessThanOrEqual(320)
+  }
+})
