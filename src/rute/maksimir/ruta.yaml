@@ -1,0 +1,31 @@
+naziv: "Maksimirska jezera"
+sazetak: "Šetnja starim parkom pokraj jezera i vidikovca."
+opis: "Kružna šetnja kroz Maksimir, jedan od najstarijih javnih parkova u ovom dijelu Europe. Ide uz jezera do sjevernog, mirnijeg dijela parka i vraća se kroz visoku hrastovu šumu."
+aktivnosti: [setnja, trcanje]
+drzava: HR
+regija: Grad Zagreb
+mjesto: Maksimir
+pojmovi: [park, jezero, Vidikovac, zoološki vrt]
+teren: 1
+podloga: { asfalt: 7, makadam: 62, nepoznato: 14, zemlja: 16 }
+parking:
+  - { naziv: "Parkiralište Maksimir", lat: 45.81882, lon: 16.01443 }
+voda:
+  - { naziv: "Slavina na ulazu", lat: 45.82012, lon: 16.01542 }
+  - { naziv: "Slavina kod Vidikovca", lat: 45.82503, lon: 16.02151 }
+  - { naziv: "Slavina kod Petog jezera", lat: 45.82971, lon: 16.02769 }
+hrana:
+  - { naziv: "Kafić Vidikovac", lat: 45.82475, lon: 16.0214 }
+  - { naziv: "Restoran Maksimir", lat: 45.8203, lon: 16.01574 }
+doba: "Cijele godine, najljepše u listopadu."
+upozorenja:
+  - "Park je zaštićen: ostani na uređenim stazama."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Klupe uz livadu u Maksimiru, u pozadini žalosna vrba"
+    autor: "FloraNeko"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Park_Maksimir,_Zagreb,_Hrvatska.jpg

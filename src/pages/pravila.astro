@@ -1,0 +1,21 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { KONTAKT } from '../lib/stranica.ts'
+---
+<Tekst naslov="Što ne objavljujemo" opis="Pravila po kojima rute ulaze na Utabano i razlozi zbog kojih ih uklanjamo.">
+  <p>Ruta se ne objavljuje, ili se uklanja, ako vodi kroz:</p>
+  <ul>
+    <li><strong>zabranjena područja:</strong> vojne zone, minski sumnjiva područja, zatvorene staze i dijelove zaštićenih područja u koje se ne smije</li>
+    <li><strong>privatni posjed</strong> bez javnog ili dopuštenog prolaza</li>
+    <li><strong>osjetljiva staništa:</strong> gnjezdilišta, nalazišta rijetkih biljaka i neuređene špilje</li>
+    <li><strong>mjesta gdje je prolaz opasan</strong> bez opreme ili vodiča, ako to nije jasno navedeno</li>
+  </ul>
+  <h2>Što znači status</h2>
+  <dl>
+    <dt><strong>Otvorena</strong></dt><dd>Netko ju je prošao na navedeni datum i bila je prohodna.</dd>
+    <dt><strong>Sezonska</strong></dt><dd>Provjerena je, ali dio godine nije prohodna ili nije dopuštena.</dd>
+    <dt><strong>Zatvorena</strong></dt><dd>Ne kreći. Razlog piše na stranici rute.</dd>
+    <dt><strong>Nije provjerena na terenu</strong></dt><dd>Trasa je složena iz OpenStreetMapa. Izgleda smisleno na karti, ali je nitko iz Utabanog još nije prošao.</dd>
+  </dl>
+  <p>Ako ruta krši neko od ovih pravila, <a href={KONTAKT}>javi nam</a>. Kod dvojbe rutu prvo uklonimo, a onda provjeravamo.</p>
+</Tekst>

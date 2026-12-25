@@ -1,0 +1,16 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { adresa } from '../lib/stranica.ts'
+---
+<Tekst naslov="Uvjeti korištenja" opis="Uvjeti korištenja stranice Utabano.">
+  <p>Vrijedi od 26. 12. 2026.</p>
+  <h2>Besplatno i bez računa</h2>
+  <p>Pregled i preuzimanje ruta su besplatni. Za korištenje se ne registriraš.</p>
+  <h2>Vlastita odgovornost</h2>
+  <p>Na stazu ideš na vlastitu odgovornost. Rute su informacija, a ne jamstvo da je staza prohodna, sigurna ili dopuštena. Stanje staze, vrijeme i pravila prolaza mogu se promijeniti nakon objave. Prije polaska provjeri prognozu, status rute i vlastite mogućnosti, a na terenu poštuj oznake i zabrane, i kad se razlikuju od naše karte.</p>
+  <h2>Korištenje sadržaja</h2>
+  <p>Trase i karte su pod licencom ODbL, a svaka slika ima svoju licencu. Popis je na stranici <a href={adresa('/izvori/')}>Izvori i autori</a>.</p>
+  <h2>Dostupnost i izmjene</h2>
+  <p>Trudimo se da je sadržaj točan i dostupan, ali to ne možemo jamčiti. Rute i ove uvjete možemo mijenjati, a novi uvjeti vrijede od datuma na vrhu.</p>
+  <p>Ovi uvjeti ne ograničavaju prava koja ti po zakonu pripadaju. Primjenjuje se hrvatsko pravo.</p>
+</Tekst>

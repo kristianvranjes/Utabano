@@ -1,0 +1,11 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { KONTAKT } from '../lib/stranica.ts'
+---
+<Tekst naslov="Ispravak ili uklanjanje" opis="Kako prijaviti pogrešku na ruti ili zatražiti uklanjanje sadržaja.">
+  <p>Javi ako je ruta zatvorena, opasna ili netočna, ako vodi preko tvojeg posjeda ili ako je objavljena tvoja slika bez dopuštenja.</p>
+  <p><a class="gumb glavni" href={KONTAKT}>Otvori prijavu na GitHubu</a></p>
+  <p>Navedi rutu, mjesto (najbolje koordinate) i što nije u redu. Prijava je javna, pa u nju ne upisuj osobne podatke. Potreban je besplatan GitHub račun.</p>
+  <p>Opasne rute i opravdane zahtjeve za uklanjanje rješavamo prve: rutu prvo sakrijemo, a onda provjeravamo.</p>
+  <p class="napomena"><strong>Ako je netko u opasnosti, ne piši nam, nego zovi 112.</strong></p>
+</Tekst>

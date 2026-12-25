@@ -1,0 +1,14 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { sveRute } from '../lib/podaci.ts'
+import { adresa } from '../lib/stranica.ts'
+const rute = await sveRute()
+---
+<Tekst naslov="Izvori i autori" opis="Odakle su karta, trase, visine i slike na Utabanom i pod kojim licencama.">
+  <h2>Karta i trase</h2>
+  <p>Karta, trase, parkinzi, voda i ugostiteljski objekti: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap suradnici</a>, licenca <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. GPX i KML datoteke smiješ koristiti i dijeliti pod istom licencom, uz navođenje OpenStreetMapa.</p>
+  <p>Oblik karte: <a href="https://protomaps.com">Protomaps</a>. Prikaz: <a href="https://maplibre.org">MapLibre</a>. Slova: Noto Sans, SIL OFL. Trase i visine izračunao je <a href="https://brouter.de">BRouter</a>. Visine su iz modela terena, pa uspon može odstupati od onoga što pokaže sat.</p>
+  <h2>Slike</h2>
+  <p>Slike su smanjene, a na popisu ruta i izrezane.</p>
+  <ul>{rute.flatMap((r) => r.slike.map((s) => <li><a href={adresa(`/rute/${r.slug}/`)}>{r.naziv}</a>: <a href={s.izvor}>{s.autor}</a>, <a href={s.licencaUrl}>{s.licenca}</a></li>))}</ul>
+</Tekst>

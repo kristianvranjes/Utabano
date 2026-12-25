@@ -1,0 +1,5 @@
+---
+import Osnova from './Osnova.astro'
+const { naslov, opis } = Astro.props as { naslov: string; opis: string }
+---
+<Osnova {naslov} {opis}><article class="tekst"><h1>{naslov}</h1><slot /></article></Osnova>

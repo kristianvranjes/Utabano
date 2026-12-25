@@ -1,0 +1,29 @@
+naziv: "Medvedgrad i Kraljičino vrelo"
+sazetak: "Šumom iz Šestina do srednjovjekovne utvrde iznad Zagreba, pa dalje do izvora i natrag."
+opis: "Od Šestinskog Lagvića penje se kroz šumu do Medvedgrada, utvrde iz 13. stoljeća s pogledom na Zagreb. Ruta zatim nastavlja uzbrdo do Kraljičinog vrela i vraća se dolinom potoka Kraljevca."
+aktivnosti: [planinarenje, setnja]
+drzava: HR
+regija: Grad Zagreb
+mjesto: Šestine
+pojmovi: [Medvednica, Sljeme, Šestinski Lagvić, utvrda, dvorac]
+teren: 2
+podloga: { asfalt: 3, nepoznato: 79, zemlja: 17 }
+parking:
+  - { naziv: "Parkiralište kod Šestinskog Lagvića", lat: 45.85797, lon: 15.94929 }
+voda: []
+hrana:
+  - { naziv: "Restoran Lagvić", lat: 45.8586, lon: 15.94924 }
+  - { naziv: "Lugareva kuća", lat: 45.88207, lon: 15.94168 }
+doba: "Proljeće i jesen. Ljeti je veći dio u hladu."
+upozorenja:
+  - "Ruta prolazi Parkom prirode Medvednica: ostani na označenim stazama."
+  - "Kraljičino vrelo je na karti, ali nije potvrđeno da je voda pitka. Vodu ponesi."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Zalazak sunca s Medvedgrada, u daljini obrisi brda"
+    autor: "Hidratična"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Medvedgrad_-_pogled.jpg

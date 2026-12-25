@@ -1,0 +1,5 @@
+---
+import { TEZINE } from '../lib/ruta.ts'
+const { razina } = Astro.props as { razina: number }
+---
+<span class="tezina"><span class="crtice" aria-hidden="true">{TEZINE.map((_, i) => <i class:list={{ puna: i < razina }} />)}</span>{TEZINE[razina - 1]}<span class="samo-citac">, razina {razina} od 4</span></span>

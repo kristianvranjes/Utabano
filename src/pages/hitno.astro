@@ -1,0 +1,37 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+---
+<Tekst naslov="Hitna pomoć: 112" opis="Broj 112 i tvoje trenutačne koordinate, dostupni i bez interneta.">
+  <p>Poziv je besplatan i radi preko bilo koje dostupne mreže. Za pomoć u planini operater zove HGSS.</p>
+  <p><a class="gumb glavni zovi" href="tel:112">Nazovi 112</a></p>
+  <h2>Moje koordinate</h2>
+  <p id="koord" class="koord" role="status">Dodirni gumb i pročitaj koordinate operateru.</p>
+  <p id="tocnost"></p>
+  <div class="radnje"><button type="button" class="gumb" id="gdje">Pokaži gdje sam</button> <a class="gumb" id="sms" hidden>Pošalji SMS-om bliskoj osobi</a></div>
+  <h2>Što reći</h2>
+  <ol><li>Gdje si: koordinate, naziv rute, zadnje mjesto koje si prošao.</li><li>Što se dogodilo i koliko je ozlijeđenih.</li><li>Tvoj broj telefona i koliko imaš baterije.</li></ol>
+  <p>Ne prekidaj vezu prvi, ostani na mjestu i utopli se. Lokaciju čita samo tvoj uređaj, Utabano je ne dobiva.</p>
+</Tekst>
+<script>
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!
+  $('#gdje').addEventListener('click', () => {
+    $('#koord').textContent = 'Tražim GPS signal…'
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: c }) => {
+        const tekst = `${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}`
+        $('#koord').textContent = tekst
+        $('#tocnost').textContent = `Točnost oko ${Math.round(c.accuracy)} m${c.altitude === null ? '' : `, visina oko ${Math.round(c.altitude)} m`}. Geografska širina, pa dužina.`
+        const sms = $('#sms') as HTMLAnchorElement
+        sms.href = `sms:?&body=${encodeURIComponent(`Moja lokacija: ${tekst}`)}`
+        sms.hidden = false
+      },
+      (e) => { $('#koord').textContent = e.code === e.PERMISSION_DENIED ? 'Pristup lokaciji je odbijen. Dopusti ga u postavkama preglednika.' : 'GPS signal nije nađen. Izađi na otvoreno i pokušaj ponovno.' },
+      { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 },
+    )
+  })
+</script>
+<style is:global>
+  .zovi { font-size: 1.5rem; min-height: 72px; width: 100%; background: #a80d22; border-color: #a80d22 } .zovi:hover { background: #860a1b !important }
+  #koord { font-size: clamp(1.4rem, 6.5vw, 2.2rem); font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.25; margin: .5rem 0 }
+  .tekst .radnje { display: flex; flex-wrap: wrap; gap: .6rem }
+</style>

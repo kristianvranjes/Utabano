@@ -1,0 +1,30 @@
+naziv: "Bundek i dva savska mosta"
+sazetak: "Lagan krug oko jezera i objema obalama Save, na korak od centra."
+opis: "Ravna ruta kroz park Bundek, pa preko Save na sjevernu obalu i natrag drugim mostom. Većina vodi širokim putovima uz rijeku, a u parku ima klupa i pitke vode."
+aktivnosti: [setnja, trcanje, bicikl]
+drzava: HR
+regija: Grad Zagreb
+mjesto: Bundek
+pojmovi: [jezero, Sava, Novi Zagreb, nasip]
+teren: 1
+podloga: { makadam: 50, nepoznato: 11, asfalt: 36, zemlja: 3 }
+parking:
+  - { naziv: "Središnji parking Bundek", lat: 45.78551, lon: 15.99041 }
+voda:
+  - { naziv: "Slavina na južnoj obali", lat: 45.78389, lon: 15.98908 }
+  - { naziv: "Slavina na zapadnoj strani", lat: 45.78681, lon: 15.98322 }
+hrana:
+  - { naziv: "VivasBar", lat: 45.78271, lon: 15.98591 }
+doba: "Cijele godine."
+upozorenja:
+  - "Preko Save se ide pločnikom uz prometnu cestu."
+  - "Kad je Sava visoka, donji dio obale može biti poplavljen."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Šljunčana plaža i jezero Bundek u rano proljeće"
+    autor: "Silbel"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Jezero_Bundek_I.jpg

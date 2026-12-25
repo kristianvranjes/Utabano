@@ -1,0 +1,25 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { sveRute } from '../lib/podaci.ts'
+import { km } from '../lib/ruta.ts'
+import { adresa } from '../lib/stranica.ts'
+const rute = await sveRute()
+---
+<Tekst naslov="Spremljene rute" opis="Rute spremljene na ovom uređaju, dostupne i bez signala.">
+  <p id="veza" class="napomena" hidden>Nema internetske veze. Ove rute rade i bez nje.</p>
+  <p id="nista">Još nema spremljenih ruta. Otvori rutu i dodirni „Spremi za offline“ dok imaš signal.</p>
+  <ul class="spremljene">{rute.map((r) => <li data-slug={r.slug} hidden><a href={adresa(`/rute/${r.slug}/`)}>{r.naziv}</a> <span>{km(r.metara)}, uspon {r.uspon} m</span></li>)}</ul>
+  <p>Na iPhoneu dodaj Utabano na početni zaslon (Podijeli, pa „Dodaj na početni zaslon“). Safari inače može obrisati spremljeno ako stranicu ne otvoriš tjednima.</p>
+</Tekst>
+<script>
+  import { jeSpremljena } from '../skripte/offline.ts'
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!
+  $('#veza').hidden = navigator.onLine
+  if ('caches' in window)
+    for (const li of document.querySelectorAll<HTMLElement>('.spremljene li'))
+      jeSpremljena(li.dataset.slug!).then((ima) => { if (ima) { li.hidden = false; $('#nista').hidden = true } })
+</script>
+<style is:global>
+  .spremljene { list-style: none; padding: 0 } .spremljene li { border-top: 1px solid var(--crta); padding: .4rem 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1rem }
+  .spremljene a { font-weight: 700; font-size: 1.15rem; min-height: 48px; display: inline-flex; align-items: center }
+</style>

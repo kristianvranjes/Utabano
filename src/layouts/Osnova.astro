@@ -1,0 +1,53 @@
+---
+import '../stil/osnova.css'
+import { adresa } from '../lib/stranica.ts'
+interface Props { naslov: string; opis: string; slika?: string }
+const { naslov, opis, slika } = Astro.props
+const put = Astro.url.pathname
+const veze = [['/', 'Rute'], ['/spremljeno/', 'Spremljeno']]
+---
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{naslov === 'Utabano' ? 'Utabano: rute za trčanje, šetnju, planinarenje i bicikl' : `${naslov} · Utabano`}</title>
+    <meta name="description" content={opis} />
+    <meta property="og:title" content={naslov} />
+    <meta property="og:description" content={opis} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="hr_HR" />
+    {slika && <meta property="og:image" content={new URL(slika, Astro.site)} />}
+    <link rel="canonical" href={new URL(put, Astro.site)} />
+    <link rel="icon" href={adresa('/ikona.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={adresa('/ikona-192.png')} />
+    <link rel="manifest" href={adresa('/manifest.webmanifest')} />
+    <meta name="theme-color" content="#123524" />
+  </head>
+  <body>
+    <a class="preskoci" href="#sadrzaj">Preskoči na sadržaj</a>
+    <header class="zaglavlje">
+      <a class="logo" href={adresa('/')}><span class="markacija" aria-hidden="true"></span>Utabano</a>
+      <nav aria-label="Glavna navigacija">
+        {veze.map(([h, t]) => <a href={adresa(h)} aria-current={put === adresa(h) ? 'page' : undefined}>{t}</a>)}
+        <a class="hitno" href={adresa('/hitno/')} aria-current={put === adresa('/hitno/') ? 'page' : undefined}>Hitno 112</a>
+      </nav>
+    </header>
+    <main id="sadrzaj"><slot /></main>
+    <footer class="podnozje">
+      <p>Karta i trase: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap suradnici</a>. Na stazu ideš na vlastitu odgovornost, a njezino se stanje može promijeniti.</p>
+      <nav aria-label="Informacije">
+        <a href={adresa('/tezina/')}>Ljestvica težine</a>
+        <a href={adresa('/pravila/')}>Što ne objavljujemo</a>
+        <a href={adresa('/izvori/')}>Izvori i autori</a>
+        <a href={adresa('/uvjeti/')}>Uvjeti korištenja</a>
+        <a href={adresa('/privatnost/')}>Privatnost</a>
+        <a href={adresa('/kontakt/')}>Ispravak ili uklanjanje</a>
+      </nav>
+    </footer>
+    <script>
+      if (import.meta.env.PROD && 'serviceWorker' in navigator)
+        addEventListener('load', () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/sw.js`))
+    </script>
+  </body>
+</html>

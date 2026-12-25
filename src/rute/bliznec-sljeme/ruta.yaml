@@ -1,0 +1,40 @@
+naziv: "Bliznec – Puntijarka – Sljeme"
+sazetak: "Cjelodnevni kružni uspon od potoka Bliznec do vrha Medvednice."
+opis: "Klasičan uspon na najviši vrh Medvednice. Prvi dio prati potok Bliznec, zatim se šumom penje do planinarskog doma Puntijarka i hrptom do Sljemena. Silazi se drugim putem, pokraj doma Runolist."
+aktivnosti: [planinarenje]
+drzava: HR
+regija: Grad Zagreb
+mjesto: Bliznec
+pojmovi: [Medvednica, Sljeme, Puntijarka, Runolist, Pilana]
+teren: 2
+podloga: { asfalt: 5, nepoznato: 28, makadam: 22, zemlja: 45 }
+parking:
+  - { naziv: "Parkiralište Bliznec", lat: 45.86129, lon: 15.9841 }
+voda:
+  - { naziv: "Izvor uz stazu (kod Pilane)", lat: 45.87633, lon: 15.97625 }
+  - { naziv: "Slavina kod Puntijarke", lat: 45.90395, lon: 15.96966 }
+hrana:
+  - { naziv: "Pilana Bliznec", lat: 45.87647, lon: 15.97631 }
+  - { naziv: "Planinarski dom Puntijarka", lat: 45.90359, lon: 15.96905 }
+  - { naziv: "Restoran Vidikovac", lat: 45.89922, lon: 15.94728 }
+  - { naziv: "Planinarski dom Runolist", lat: 45.89724, lon: 15.96149 }
+doba: "Od travnja do studenoga. Zimi na vrhu zna biti snijega i leda."
+upozorenja:
+  - "Ruta prolazi Parkom prirode Medvednica: ostani na označenim stazama."
+  - "Duga ruta: kreni rano i provjeri kad pada mrak."
+  - "Radno vrijeme domova provjeri prije polaska."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Kameno pročelje doma Puntijarka s naslaganim drvima"
+    autor: "Fraxinus"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Puntijarka.jpg
+  - datoteka: ./2.jpg
+    opis: "Cesta kroz maglovitu jesensku šumu na Medvednici"
+    autor: "Ivan Zilic"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Autumn_on_Medvednica.jpg

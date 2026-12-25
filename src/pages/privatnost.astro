@@ -1,0 +1,18 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { adresa } from '../lib/stranica.ts'
+---
+<Tekst naslov="Privatnost" opis="Koje podatke Utabano obrađuje, a koje ne.">
+  <p>Vrijedi od 26. 12. 2026.</p>
+  <p><strong>Ukratko:</strong> nema računa, kolačića, oglasa ni praćenja.</p>
+  <h2>Lokacija</h2>
+  <p>Lokaciju tražimo tek kad dodirneš gumb za nju. Obrađuje je samo tvoj uređaj, ne šalje se nama i ne sprema se.</p>
+  <h2>Podaci na tvojem uređaju</h2>
+  <p>Preglednik sprema dijelove stranice i rute koje odabereš, da rade bez signala. Rute brišeš gumbom „Obriši s uređaja“ ili u postavkama preglednika.</p>
+  <h2>Poslužitelj</h2>
+  <p>Stranica je smještena na GitHub Pagesu. Kao i svaki poslužitelj, GitHub pri posjetu bilježi IP adresu radi sigurnosti, po <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">vlastitoj politici privatnosti</a>. Mi te zapise ne vidimo.</p>
+  <h2>Vanjske poveznice</h2>
+  <p>„Vodi me do početka“ i mjesta uz rutu otvaraju Google karte, a prijava pogreške GitHub. Od tog trenutka vrijede njihova pravila.</p>
+  <h2>Tvoja prava</h2>
+  <p>Možeš tražiti pristup, ispravak i brisanje svojih podataka preko <a href={adresa('/kontakt/')}>kontakta</a>. Pritužbu možeš podnijeti Agenciji za zaštitu osobnih podataka (azop.hr).</p>
+</Tekst>

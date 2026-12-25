@@ -1,0 +1,32 @@
+naziv: "Krug oko Jaruna"
+sazetak: "Ravan krug uz jezero, najpoznatija zagrebačka trkačka ruta."
+opis: "Ravna i pregledna ruta oko jarunskih jezera, gotovo cijela uz vodu. Dobra je za prvo trčanje, lagan oporavak ili večernju šetnju, a usput ima vode i mjesta za predah."
+aktivnosti: [trcanje, setnja, bicikl]
+drzava: HR
+regija: Grad Zagreb
+mjesto: Jarun
+pojmovi: [jezero, Malo jezero, Veliko jezero, otok]
+teren: 1
+podloga: { nepoznato: 22, asfalt: 77, zemlja: 1 }
+parking:
+  - { naziv: "Parkiralište na Jarunskoj ulici", lat: 45.7832, lon: 15.92762 }
+voda:
+  - { naziv: "Slavina na sjevernoj obali", lat: 45.78151, lon: 15.91054 }
+  - { naziv: "Slavina na zapadnoj strani", lat: 45.77895, lon: 15.91317 }
+  - { naziv: "Slavina kod Malog jezera", lat: 45.78051, lon: 15.93291 }
+hrana:
+  - { naziv: "Jarunski dvori", lat: 45.78208, lon: 15.92543 }
+  - { naziv: "Lido", lat: 45.78098, lon: 15.9355 }
+doba: "Cijele godine. Ljeti ujutro ili navečer, hlada je malo."
+upozorenja:
+  - "Stazu dijele trkači, šetači i biciklisti."
+  - "Tijekom regata i festivala dio staza može biti zatvoren."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Labud na mirnoj vodi jarunskog jezera"
+    autor: "Branko Radovanović"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Jarun_20160702_5094.jpg

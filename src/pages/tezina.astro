@@ -1,0 +1,26 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import Tezina from '../layouts/Tezina.astro'
+const razine = [
+  ['Uređen put ili cesta. Snalaženje je jednostavno.', 'do 8'],
+  ['Šumske staze, povremeno strmo ili neravno. Trebaju čvrste tenisice.', '8 do 16'],
+  ['Strmo i kamenito, traži siguran korak ili dobru kondiciju. Trebaju planinarske cipele.', '16 do 28'],
+  ['Izloženo, osigurano užetom ili iznimno dugo. Samo za iskusne.', '28 i više'],
+]
+---
+<Tekst naslov="Ljestvica težine" opis="Jedna ljestvica od četiri razine za sve rute na Utabanom.">
+  <p>Sve rute mjerimo istom ljestvicom. Gledamo dvije stvari, <strong>teren</strong> i <strong>napor</strong>, a težu od njih uzimamo kao ocjenu.</p>
+  <div class="tablica" tabindex="0" role="region" aria-label="Razine težine"><table>
+    <thead><tr><th scope="col">Razina</th><th scope="col">Teren</th><th scope="col">Napor</th></tr></thead>
+    <tbody>{razine.map(([teren, napor], i) => <tr><th scope="row"><Tezina razina={i + 1} /></th><td>{teren}</td><td>{napor}</td></tr>)}</tbody>
+  </table></div>
+  <h2>Kako računamo napor</h2>
+  <p>Napor je duljina u kilometrima plus jedan bod za svakih 100 m uspona. Ruta od 10 km s 500 m uspona ima napor 15. Za bicikl se duljina dijeli s četiri. Kad je ruta za više aktivnosti, težina vrijedi za prvu navedenu.</p>
+  <h2>Kako računamo trajanje</h2>
+  <p>Uzimamo vrijeme za duljinu i vrijeme za visinsku razliku, pa većem dodamo pola manjeg. Pauze nisu uračunate.</p>
+  <div class="tablica" tabindex="0" role="region" aria-label="Pretpostavljeni tempo"><table>
+    <thead><tr><th scope="col">Aktivnost</th><th scope="col">Ravno</th><th scope="col">Uspon</th></tr></thead>
+    <tbody><tr><th scope="row">Planinarenje</th><td>4 km/h</td><td>300 m/h</td></tr><tr><th scope="row">Šetnja</th><td>4,5 km/h</td><td>300 m/h</td></tr><tr><th scope="row">Trčanje</th><td>9 km/h</td><td>700 m/h</td></tr><tr><th scope="row">Bicikl</th><td>15 km/h</td><td>500 m/h</td></tr></tbody>
+  </table></div>
+  <p>Ocjena vrijedi za suho vrijeme i danje svjetlo. Kiša, snijeg i mrak svaku rutu čine težom.</p>
+</Tekst>

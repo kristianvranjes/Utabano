@@ -1,0 +1,5 @@
+---
+import Tekst from '../layouts/Tekst.astro'
+import { adresa } from '../lib/stranica.ts'
+---
+<Tekst naslov="Ovdje nema staze" opis="Stranica nije nađena."><p>Stranica ne postoji ili je ruta uklonjena.</p><p><a class="gumb glavni" href={adresa('/')}>Sve rute</a></p></Tekst>

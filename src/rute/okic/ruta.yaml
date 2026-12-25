@@ -1,0 +1,29 @@
+naziv: "Stari grad Okić"
+sazetak: "Kratak, ali strm uspon do ruševina utvrde na stijeni i na susjedni vrh."
+opis: "Od planinarskog doma „Dr. Maks Plotnikov“ do ruševina Okića, jedne od najstarijih utvrda u Hrvatskoj, na stijeni visokoj 499 metara. Do doma se vraća istim putem, a zatim slijedi i susjedni vrh Vuratec, također tamo i natrag."
+aktivnosti: [planinarenje]
+drzava: HR
+regija: Zagrebačka županija
+mjesto: Samoborsko gorje
+pojmovi: [Podokić, Samobor, Vuratec, utvrda, dvorac, Plotnikov]
+teren: 3
+podloga: { nepoznato: 2, zemlja: 98 }
+parking:
+  - { naziv: "Parkiralište kod doma „Dr. Maks Plotnikov“", lat: 45.74918, lon: 15.70301 }
+voda: []
+hrana:
+  - { naziv: "Planinarski dom „Dr. Maks Plotnikov“", lat: 45.74903, lon: 15.70339 }
+doba: "Od ožujka do studenoga, po suhom."
+upozorenja:
+  - "Završetak je strm i kamenit. Po mokrom je sklizak."
+  - "Ruševine su neosigurane: drži djecu blizu i ne penji se na zidove."
+  - "Uz stazu nije nađena pitka voda."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Sunce kroz ruševine kamenih zidova starog grada Okića"
+    autor: "Marko Skozrit"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:JPP-KT1-Oki%C4%87.jpg

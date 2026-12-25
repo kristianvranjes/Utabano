@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets'
+import Osnova from '../layouts/Osnova.astro'
+import Tezina from '../layouts/Tezina.astro'
+import { sveRute } from '../lib/podaci.ts'
+import { AKTIVNOSTI, bezKvacica, km, TEZINE, vrijeme } from '../lib/ruta.ts'
+import { adresa, STATUSI } from '../lib/stranica.ts'
+const rute = await sveRute()
+const regije = [...new Set(rute.map((r) => r.regija))].sort((a, b) => a.localeCompare(b, 'hr'))
+const zaKartu = rute.map((r) => ({ slug: r.slug, naziv: r.naziv, linija: r.tocke.filter((_, i, a) => i % 4 === 0 || i === a.length - 1).map((t) => [+t.lon.toFixed(5), +t.lat.toFixed(5)]) }))
+---
+<Osnova naslov="Utabano" opis="Odabrane rute za trčanje, šetnju, planinarenje i bicikl. Preuzmi GPX, KML ili PDF, besplatno i bez računa.">
+  <div class="raspored">
+    <div class="lijevo">
+      <h1>Kamo danas?</h1>
+      <form id="filtri" role="search" aria-label="Pretraga i filtri ruta">
+        <label class="trazi">Mjesto, vrh ili naziv
+          <input type="search" name="q" autocomplete="off" placeholder="npr. Sljeme" />
+        </label>
+        <fieldset class="aktivnosti">
+          <legend>Aktivnost</legend>
+          {[['', 'Sve'], ...Object.entries(AKTIVNOSTI)].map(([v, t]) => (
+            <label><input type="radio" name="aktivnost" value={v} checked={v === ''} /><span>{t}</span></label>
+          ))}
+        </fieldset>
+        <details>
+          <summary>Duljina, uspon, težina, regija</summary>
+          <div class="izbori">
+            <label>Duljina<select name="km"><option value="">Sve</option><option value="0-5">do 5 km</option><option value="5-10">5 do 10 km</option><option value="10-9999">više od 10 km</option></select></label>
+            <label>Uspon<select name="uspon"><option value="">Sve</option><option value="0-100">do 100 m</option><option value="100-500">100 do 500 m</option><option value="500-9999">više od 500 m</option></select></label>
+            <label>Težina<select name="tezina"><option value="">Sve</option>{TEZINE.map((t, i) => <option value={i + 1}>{t}</option>)}</select></label>
+            <label>Regija<select name="regija"><option value="">Sve</option>{regije.map((r) => <option>{r}</option>)}</select></label>
+          </div>
+        </details>
+      </form>
+      <p class="broj"><span id="broj" role="status">{rute.length} ruta</span> <button type="button" id="ocisti" class="veza" hidden>Očisti filtre</button></p>
+      <p id="prazno" class="napomena" hidden>Nijedna ruta ne odgovara. Pokušaj s manje filtara ili drugim pojmom.</p>
+      <ul class="popis">
+        {rute.map((r, i) => (
+          <li data-slug={r.slug} data-aktivnosti={r.aktivnosti.join(' ')} data-km={r.metara / 1000} data-uspon={r.uspon} data-tezina={r.tezina} data-regija={r.regija}
+            data-trazi={bezKvacica([r.naziv, r.mjesto, r.regija, ...r.pojmovi].join(' '))}>
+            <Image src={r.slike[0].datoteka} alt="" width={240} height={240} fit="cover" loading={i < 3 ? 'eager' : 'lazy'} />
+            <div>
+              <h2><a href={adresa(`/rute/${r.slug}/`)}>{r.naziv}</a></h2>
+              <p class="brojke">{km(r.metara)} · uspon {r.uspon} m · {vrijeme(r.trajanja[0].min)}</p>
+              <p class="red"><Tezina razina={r.tezina} /> <span>{r.aktivnosti.map((a) => AKTIVNOSTI[a]).join(', ')}</span></p>
+              <p class="mjesto">{r.mjesto}, {r.regija}</p>
+              {r.status !== 'otvorena' && <p class="stanje">{STATUSI[r.status]}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="desno" id="okvir-karte"><div id="karta" class="karta" role="region" aria-label="Karta ruta" data-rute={JSON.stringify(zaKartu)}></div></div>
+  </div>
+  <button type="button" id="prebaci" class="gumb glavni" aria-pressed="false">Prikaži kartu</button>
+</Osnova>
+
+<script>
+  import { adresa } from '../lib/stranica.ts'
+  import { bezKvacica } from '../lib/ruta.ts'
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
+  const forma = $<HTMLFormElement>('#filtri'), elKarta = $('#karta'), prebaci = $('#prebaci')
+  const stavke = [...document.querySelectorAll<HTMLElement>('.popis > li')]
+  const sve: { slug: string; naziv: string; linija: number[][] }[] = JSON.parse(elKarta.dataset.rute!)
+  let karta: import('maplibre-gl').Map | undefined, vidljive = new Set(sve.map((r) => r.slug))
+  const oznake = new Map<string, HTMLElement>()
+
+  const uRasponu = (v: number, raspon: string) => {
+    if (!raspon) return true
+    const [od, do_] = raspon.split('-').map(Number)
+    return v >= od && v < do_
+  }
+  function filtriraj() {
+    const f = Object.fromEntries(new FormData(forma)) as Record<string, string>
+    const rijeci = bezKvacica(f.q).split(/\s+/).filter(Boolean)
+    vidljive = new Set()
+    for (const s of stavke) {
+      const d = s.dataset
+      const ok = rijeci.every((r) => d.trazi!.includes(r)) && (!f.aktivnost || d.aktivnosti!.split(' ').includes(f.aktivnost)) &&
+        uRasponu(+d.km!, f.km) && uRasponu(+d.uspon!, f.uspon) && (!f.tezina || d.tezina === f.tezina) && (!f.regija || d.regija === f.regija)
+      s.hidden = !ok
+      if (ok) vidljive.add(d.slug!)
+    }
+    const n = vidljive.size
+    $('#broj').textContent = `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ruta' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'rute' : 'ruta'}`
+    $('#prazno').hidden = n > 0
+    $('#ocisti').hidden = !Object.values(f).some(Boolean)
+    osvjeziKartu()
+  }
+  function osvjeziKartu() {
+    if (!karta?.getLayer('rute')) return
+    for (const id of ['rute', 'rute-rub', 'nazivi']) karta.setFilter(id, ['in', ['get', 'slug'], ['literal', [...vidljive]]])
+    for (const [slug, el] of oznake) el.hidden = !vidljive.has(slug)
+    const t = sve.filter((r) => vidljive.has(r.slug)).flatMap((r) => r.linija)
+    if (t.length) karta.fitBounds(okvir(t), { padding: 48, duration: 0 })
+  }
+  const okvir = (t: number[][]): [number, number, number, number] => {
+    const x = t.map((p) => p[0]), y = t.map((p) => p[1])
+    return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]
+  }
+  async function ucitajKartu() {
+    const { napraviKartu, dodajRute, gl } = await import('../skripte/karta.ts')
+    const k = napraviKartu(elKarta, 'hrvatska', okvir(sve.flatMap((r) => r.linija))).karta
+    k.on('load', () => {
+      dodajRute(k, sve)
+      for (const r of sve) {
+        const a = document.createElement('a')
+        a.className = 'oznaka-ruta'
+        a.href = adresa(`/rute/${r.slug}/`)
+        a.setAttribute('aria-label', r.naziv)
+        a.title = r.naziv
+        oznake.set(r.slug, a)
+        new gl.Marker({ element: a }).setLngLat(r.linija[0] as [number, number]).addTo(k)
+      }
+      // Natpise slaže karta, da se ne preklapaju kad su rute blizu.
+      k.addSource('nazivi', { type: 'geojson', data: { type: 'FeatureCollection', features: sve.map((r) => ({ type: 'Feature', properties: { slug: r.slug, naziv: r.naziv }, geometry: { type: 'Point', coordinates: r.linija[0] } })) } })
+      k.addLayer({ id: 'nazivi', type: 'symbol', source: 'nazivi', layout: { 'text-field': ['get', 'naziv'], 'text-font': ['Noto Sans Medium'], 'text-size': 15, 'text-max-width': 9, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 1.1, 'text-justify': 'auto' }, paint: { 'text-color': '#10241a', 'text-halo-color': '#fff', 'text-halo-width': 2.5 } })
+      karta = k
+      osvjeziKartu()
+    })
+  }
+  // Karta se učitava tek kad je vidljiva; na mobitelu je to nakon dodira gumba.
+  new IntersectionObserver((e, o) => {
+    if (!e.some((x) => x.isIntersecting)) return
+    o.disconnect()
+    ucitajKartu().catch(() => { elKarta.textContent = 'Karta se nije učitala. Popis ruta radi i bez nje.' })
+  }).observe(elKarta)
+
+  prebaci.addEventListener('click', () => {
+    const naKarti = document.body.classList.toggle('na-karti')
+    prebaci.textContent = naKarti ? 'Prikaži popis' : 'Prikaži kartu'
+    prebaci.setAttribute('aria-pressed', String(naKarti))
+    karta?.resize()
+    osvjeziKartu()
+    scrollTo(0, 0)
+  })
+  forma.addEventListener('input', filtriraj)
+  forma.addEventListener('submit', (e) => { e.preventDefault(); (document.activeElement as HTMLElement).blur() })
+  $('#ocisti').addEventListener('click', () => { forma.reset(); filtriraj(); forma.q.focus() })
+  addEventListener('pageshow', filtriraj)
+</script>
+
+<style is:global>
+  .lijevo { padding: 1.25rem var(--rub) 5rem }
+  .trazi { font-weight: 650; display: block }
+  .trazi input, .izbori select { display: block; width: 100%; min-height: 52px; font: inherit; font-size: 1.0625rem; padding: .4rem .8rem; border: 2px solid var(--siva); border-radius: 8px; background: #fff; color: var(--tinta); margin-top: .3rem }
+  .trazi input::placeholder { color: #5b6b62 }
+  .aktivnosti { border: 0; padding: 0; margin: 1rem 0 .5rem; display: flex; flex-wrap: wrap; gap: .4rem }
+  .aktivnosti legend { font-weight: 650; padding: 0; margin-bottom: .3rem }
+  .aktivnosti label { position: relative }
+  .aktivnosti input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer }
+  .aktivnosti span { display: flex; align-items: center; min-height: 48px; padding: 0 .9rem; border: 2px solid var(--siva); border-radius: 8px; font-weight: 650 }
+  .aktivnosti input:checked + span { background: var(--suma); border-color: var(--suma); color: #fff }
+  .aktivnosti input:focus-visible + span { outline: 3px solid var(--crvena); outline-offset: 2px }
+  summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 650; text-decoration: underline; text-underline-offset: .2em }
+  .izbori { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; padding-bottom: .5rem; font-weight: 650 }
+  .broj { display: flex; align-items: center; min-height: 44px; gap: 1rem; margin: .25rem 0; color: var(--siva); font-weight: 600 }
+  .veza { background: none; border: 0; font: inherit; color: var(--tinta); text-decoration: underline; min-height: 44px; cursor: pointer }
+  .popis { list-style: none; margin: 0; padding: 0 }
+  .popis li { position: relative; display: grid; grid-template-columns: 104px 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--crta) }
+  .popis img { width: 104px; height: 100%; min-height: 104px; object-fit: cover; border-radius: 6px }
+  .popis h2 { font-size: 1.2rem; margin: 0 0 .2rem } .popis p { margin: 0 }
+  .popis h2 a { text-decoration: none } .popis h2 a::after { content: ""; position: absolute; inset: 0 }
+  .popis li:hover h2 a { text-decoration: underline }
+  .brojke { font-weight: 600; font-variant-numeric: tabular-nums }
+  .red { display: flex; flex-wrap: wrap; column-gap: .9rem }
+  .mjesto { color: var(--siva) } .stanje { font-size: .92rem; font-weight: 650; color: #7a4a00 }
+  .oznaka-ruta { width: 44px; height: 44px; display: grid; place-items: center }
+  .oznaka-ruta::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 8px solid var(--crvena); box-shadow: 0 0 0 2px #fff }
+  .oznaka-ruta:hover::before, .oznaka-ruta:focus-visible::before { border-color: var(--tinta) }
+  #prebaci { position: fixed; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 5; box-shadow: 0 2px 10px #0005 }
+  .desno { display: none }
+  .na-karti .desno { display: block } .na-karti .lijevo, .na-karti .podnozje { display: none }
+  #karta { height: calc(100dvh - 60px) }
+  @media (min-width: 900px) {
+    .raspored { display: grid; grid-template-columns: minmax(420px, 5fr) 7fr }
+    .lijevo { padding: 2rem 2rem 2rem max(2rem, 3vw) }
+    .desno, .na-karti .desno { display: block } #karta { position: sticky; top: 0; height: 100dvh }
+    #prebaci { display: none } .podnozje { margin-top: 0 }
+    .popis li { grid-template-columns: 132px 1fr } .popis img { width: 132px }
+  }
+</style>

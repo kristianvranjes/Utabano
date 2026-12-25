@@ -1,0 +1,31 @@
+naziv: "Savskim nasipom do Podsuseda"
+sazetak: "Ravna vožnja uz Savu od Mosta slobode prema zapadnom rubu grada."
+opis: "Bez uspona i uglavnom izvan prometa: ruta prati Savu od Novog Zagreba, prolazi pokraj Jaruna i nastavlja nasipom prema Podsusedu, s Medvednicom na obzoru. U jednom smjeru; natrag se može istim putem."
+aktivnosti: [bicikl, trcanje]
+drzava: HR
+regija: Grad Zagreb
+mjesto: Novi Zagreb
+pojmovi: [Sava, nasip, Podsused, Jarun, Most slobode]
+teren: 1
+podloga: { asfalt: 35, makadam: 63, zemlja: 2 }
+parking:
+  - { naziv: "Parkiralište „Ispod mosta“", lat: 45.78649, lon: 15.9798 }
+voda:
+  - { naziv: "Slavina kod Savskog mosta", lat: 45.78297, lon: 15.95482 }
+  - { naziv: "Slavina na Jarunu", lat: 45.77895, lon: 15.91317 }
+hrana:
+  - { naziv: "Restoran Stara Sava", lat: 45.78451, lon: 15.95094 }
+  - { naziv: "Konoba Didov san", lat: 45.78317, lon: 15.96044 }
+doba: "Cijele godine. Na nasipu nema hlada ni zaklona od vjetra."
+upozorenja:
+  - "Dio rute vodi cestom s prometom."
+  - "Duljina je za jedan smjer."
+status: neprovjerena
+provjereno: null
+slike:
+  - datoteka: ./1.jpg
+    opis: "Sava i zeleni nasipi u Zagrebu, pogled s visine"
+    autor: "Flammard"
+    licenca: CC BY-SA 3.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/3.0
+    izvor: https://commons.wikimedia.org/wiki/File:Rijeka_Sava,_Zagreb.JPG
