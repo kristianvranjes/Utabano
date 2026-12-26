@@ -12,7 +12,7 @@ try {
     for (let slug; (slug = rute.pop()); ) {
       const s = await preglednik.newPage({ viewport: { width: 760, height: 1000 }, deviceScaleFactor: 2, serviceWorkers: 'block' })
       await s.goto(`${baza}/rute/${slug}/`)
-      await s.addStyleTag({ content: '#karta{height:484px!important}.maplibregl-ctrl-top-right{display:none}' })
+      await s.addStyleTag({ content: '@media screen{#karta{height:410px!important}.maplibregl-ctrl-top-right{display:none}}' })
       await s.locator('#karta').scrollIntoViewIfNeeded()
       await s.locator('#karta[data-spremna]').waitFor({ timeout: 60000 })
       // WebGL platno se ne ispisuje pouzdano, pa u PDF ide slika karte.

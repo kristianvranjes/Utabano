@@ -20,11 +20,35 @@ test('pretraga bez kvačica i filtri', async ({ page }) => {
   await expect(page.locator('#prazno')).toBeVisible()
 })
 
-test('karta na početnoj prikazuje rute', async ({ page, isMobile }) => {
+test('početna: odabrana ruta otvara list, karta je prati, a natrag vraća sve', async ({ page }) => {
   await page.goto('./')
-  if (isMobile) await page.getByRole('button', { name: 'Prikaži kartu' }).click()
+  await page.locator('#karta').scrollIntoViewIfNeeded()
   await expect(page.locator('#karta[data-spremna]')).toBeVisible({ timeout: 20000 })
-  await expect(page.locator('.oznaka-ruta')).toHaveCount(7)
+  await expect(page.locator('.oznaka-ruta:visible')).toHaveCount(7)
+  await page.getByRole('link', { name: 'Maksimirska jezera' }).click()
+  await expect(page).toHaveURL(/#maksimir$/)
+  const list = page.getByRole('region', { name: 'Maksimirska jezera' })
+  await expect(list.getByRole('heading')).toBeFocused()
+  await expect(page.locator('.oznaka-ruta:visible')).toHaveCount(1)
+  await expect(list.getByRole('link', { name: 'Otvori rutu' })).toHaveAttribute('href', '/Utabano/rute/maksimir/')
+  await list.getByRole('slider').focus()
+  await page.keyboard.press('End')
+  await expect(list).toContainText('4,6 km od početka')
+  await expect(page.locator('.oznaka-tu')).toBeVisible()
+  await list.getByRole('button', { name: 'Sljedeća ruta' }).click()
+  await expect(page).toHaveURL(/#medvedgrad$/)
+  await page.goBack()
+  await expect(list).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(list).toBeHidden()
+  await expect(page.locator('.oznaka-ruta:visible')).toHaveCount(7)
+})
+
+test('početna: poveznica s oznakom odmah otvara rutu', async ({ page }) => {
+  await page.goto('./#okic')
+  await expect(page.getByRole('region', { name: 'Stari grad Okić' })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
 })
 
 test('ruta: profil je povezan s kartom i radi tipkovnicom', async ({ page }) => {
@@ -106,7 +130,7 @@ test('mali zaslon i širok font: ništa ne izlazi s ekrana', async ({ page }) =>
   for (const put of ['./', 'rute/bliznec-sljeme/', 'hitno/', 'tezina/']) {
     await page.goto(put)
     await page.addStyleTag({ content: ':root { font-family: Verdana, "DejaVu Sans", sans-serif !important }' })
-    const izvan = await page.evaluate(() => [...document.querySelectorAll('header a, main a.gumb, main button.gumb, h1, input, select')]
+    const izvan = await page.evaluate(() => [...document.querySelectorAll('header a, main a.gumb, main button.gumb, h1, input, select')].filter((e) => e.checkVisibility())
       .filter((e) => e.getBoundingClientRect().right > 320 && !e.closest('.karta')).map((e) => e.outerHTML.slice(0, 80)))
     expect(izvan, put).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth), put).toBeLessThanOrEqual(320)

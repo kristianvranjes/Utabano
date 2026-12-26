@@ -26,15 +26,15 @@ upozorenja:
 status: neprovjerena
 provjereno: null
 slike:
-  - datoteka: ./1.jpg
-    opis: "Kameno pročelje doma Puntijarka s naslaganim drvima"
-    autor: "Fraxinus"
-    licenca: CC BY-SA 4.0
-    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
-    izvor: https://commons.wikimedia.org/wiki/File:Puntijarka.jpg
   - datoteka: ./2.jpg
     opis: "Cesta kroz maglovitu jesensku šumu na Medvednici"
     autor: "Ivan Zilic"
     licenca: CC BY-SA 4.0
     licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
     izvor: https://commons.wikimedia.org/wiki/File:Autumn_on_Medvednica.jpg
+  - datoteka: ./1.jpg
+    opis: "Kameno pročelje doma Puntijarka s naslaganim drvima"
+    autor: "Fraxinus"
+    licenca: CC BY-SA 4.0
+    licencaUrl: https://creativecommons.org/licenses/by-sa/4.0
+    izvor: https://commons.wikimedia.org/wiki/File:Puntijarka.jpg

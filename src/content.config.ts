@@ -28,7 +28,8 @@ const rute = defineCollection({
       status: z.enum(['otvorena', 'zatvorena', 'sezonska', 'neprovjerena']),
       statusNapomena: z.string().optional(),
       provjereno: z.date().nullable(),
-      slike: z.array(z.object({ datoteka: image(), opis: z.string(), autor: z.string(), licenca: z.string(), licencaUrl: z.url(), izvor: z.url() }).strict()).min(1),
+      // kadar: koji dio visine slike ostaje kad se slika odreže, 0 vrh, 100 dno
+      slike: z.array(z.object({ datoteka: image(), kadar: z.number().min(0).max(100).default(50), opis: z.string(), autor: z.string(), licenca: z.string(), licencaUrl: z.url(), izvor: z.url() }).strict()).min(1),
     }).strict()
       .refine((r) => r.status === 'neprovjerena' || r.provjereno, 'Status osim „neprovjerena“ traži datum provjere')
       .refine((r) => !['zatvorena', 'sezonska'].includes(r.status) || r.statusNapomena, 'Zatvorena i sezonska ruta trebaju statusNapomena'),

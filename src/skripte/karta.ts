@@ -23,12 +23,23 @@ const HR = {
 // Osnovni stil staze crta jedva vidljivo, a na terenu su najvažnije.
 const STAZE = {
   id: 'staze', type: 'line', source: 'protomaps', 'source-layer': 'roads', minzoom: 12, filter: ['==', ['get', 'kind'], 'path'],
-  paint: { 'line-color': '#7a4a1e', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 2], 'line-dasharray': [3, 1.5] },
+  paint: { 'line-color': '#8a5a35', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.6, 16, 2], 'line-dasharray': [3, 1.5] },
 } as gl.LineLayerSpecification
+// Karta u bojama stranice: kadulja za šume, kamen za tlo.
 const boje = namedFlavor('light')
+const TLO = '#e6e9e1', SUMA = '#c5cebd'
+const boja = (ime: string, prije: string) =>
+  /wood|park|scrub|zoo/.test(ime) ? SUMA : ime === 'water' ? '#a5b7b3' : /halo/.test(ime) ? '#f0f2ec' : /label/.test(ime) ? '#4b5345'
+  : /casing|buildings|boundaries/.test(ime) ? '#c3cab9' : /railway/.test(ime) ? '#9aa392' : /minor|major|highway|link|other|service/.test(ime) ? '#f8f9f5' : prije.startsWith('#') ? TLO : prije
+const kadulja = Object.fromEntries(Object.entries(boje).map(([ime, b]) => [ime, typeof b === 'string' ? boja(ime, b) : b])) as unknown as typeof boje
+kadulja.landcover = Object.fromEntries(Object.keys(boje.landcover!).map((ime) => [ime, ime === 'forest' ? SUMA : TLO])) as unknown as typeof boje.landcover
+kadulja.pois = Object.fromEntries(Object.keys(boje.pois!).map((ime) => [ime, '#4b5345'])) as unknown as typeof boje.pois
 // Izvan izrezane karte nema podataka; pozadina u boji tla ne izgleda kao greška.
-const osnovni = layers('protomaps', { ...boje, background: boje.earth }, { lang: 'hr' })
-const prviNatpis = osnovni.findIndex((l) => l.type === 'symbol')
+const slojevi = (izvor: string) => {
+  const svi = layers(izvor, kadulja, { lang: 'hr' }), prviNatpis = svi.findIndex((l) => l.type === 'symbol')
+  return [...svi.slice(0, prviNatpis), { ...STAZE, source: izvor }, ...svi.slice(prviNatpis)] as gl.LayerSpecification[]
+}
+const izvorKarte = (naziv: string) => ({ type: 'vector', url: `pmtiles://${korijen}karte/${naziv}.pmtiles`, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>' }) as const
 
 export function napraviKartu(el: HTMLElement, naziv: string, granice: Granice, najvise?: Granice, prstima = false) {
   const karta = new gl.Map({
@@ -38,8 +49,8 @@ export function napraviKartu(el: HTMLElement, naziv: string, granice: Granice, n
       version: 8,
       glyphs: korijen + 'karta-stil/fonts/{fontstack}/{range}.pbf',
       sprite: korijen + 'karta-stil/light',
-      sources: { protomaps: { type: 'vector', url: `pmtiles://${korijen}karte/${naziv}.pmtiles`, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://protomaps.com">Protomaps</a>' } },
-      layers: [...osnovni.slice(0, prviNatpis), STAZE, ...osnovni.slice(prviNatpis)],
+      sources: { protomaps: izvorKarte(naziv) },
+      layers: slojevi('protomaps'),
     },
   })
   karta.touchZoomRotate.disableRotation()
@@ -55,14 +66,29 @@ export function napraviKartu(el: HTMLElement, naziv: string, granice: Granice, n
   return { karta, lokacija }
 }
 
-export function dodajRute(karta: gl.Map, rute: { slug: string; naziv: string; linija: number[][] }[]) {
-  karta.addSource('rute', {
-    type: 'geojson',
-    data: { type: 'FeatureCollection', features: rute.map((r) => ({ type: 'Feature', properties: { slug: r.slug, naziv: r.naziv }, geometry: { type: 'LineString', coordinates: r.linija } })) },
-  })
+type Linija = { slug: string; naziv: string; linija: number[][] }
+export const podaciRuta = (rute: Linija[]) =>
+  ({ type: 'FeatureCollection' as const, features: rute.map((r) => ({ type: 'Feature' as const, properties: { slug: r.slug, naziv: r.naziv }, geometry: { type: 'LineString' as const, coordinates: r.linija.map((t) => t.slice(0, 2)) } })) })
+
+export function dodajRute(karta: gl.Map, rute: Linija[]) {
+  karta.addSource('rute', { type: 'geojson', promoteId: 'slug', data: podaciRuta(rute) })
+  const jako = (da: number, ne: number) => ['case', ['boolean', ['feature-state', 'jako'], false], da, ne] as unknown as number
   const oblik = { 'line-cap': 'round', 'line-join': 'round' } as const
-  karta.addLayer({ id: 'rute-rub', type: 'line', source: 'rute', layout: oblik, paint: { 'line-color': '#fff', 'line-width': 8 } })
-  karta.addLayer({ id: 'rute', type: 'line', source: 'rute', layout: oblik, paint: { 'line-color': '#c4122a', 'line-width': 4 } })
+  karta.addLayer({ id: 'rute-rub', type: 'line', source: 'rute', layout: oblik, paint: { 'line-color': '#f0f2ec', 'line-width': jako(14, 9) } })
+  karta.addLayer({ id: 'rute', type: 'line', source: 'rute', layout: oblik, paint: { 'line-color': '#2f3a29', 'line-width': jako(8, 4.5) } })
+  // Nevidljiva široka crta, da se tanka trasa lakše pogodi.
+  karta.addLayer({ id: 'rute-dodir', type: 'line', source: 'rute', paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 28 } })
+}
+
+/** Preko pregledne karte Hrvatske stavlja detaljnu kartu jedne rute, a prethodnu uklanja. */
+export function dodajDetalje(karta: gl.Map, slug?: string) {
+  const id = `detalji-${slug}`
+  if (slug && karta.getSource(id)) return
+  for (const l of karta.getStyle().layers) if (l.id.startsWith('detalji-')) karta.removeLayer(l.id)
+  for (const s of Object.keys(karta.getStyle().sources)) if (s.startsWith('detalji-')) karta.removeSource(s)
+  if (!slug) return
+  karta.addSource(id, izvorKarte(slug))
+  for (const l of slojevi(id)) if (l.type !== 'background') karta.addLayer({ ...l, id: `${id}-${l.id}` }, 'rute-rub')
 }
 
 export function oznaka(karta: gl.Map, klasa: string, [lon, lat]: number[]) {

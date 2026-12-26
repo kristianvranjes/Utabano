@@ -68,6 +68,29 @@ export function tezina(aktivnost: Aktivnost, metara: number, uspon: number, tere
   return Math.max(teren, napor < 8 ? 1 : napor < 16 ? 2 : napor < 28 ? 3 : 4)
 }
 
+// Karta i profil rade s točkama [lon, lat, visina, metara od početka].
+/** Točke visinskog profila za SVG širok 1000 i visok 200. */
+export function profil(t: number[][]) {
+  const visine = t.map((p) => p[2]), najniza = Math.min(...visine)
+  // Najmanje 50 m raspona, da ravna ruta ne izgleda kao brdo.
+  const raspon = Math.max(50, Math.max(...visine) - najniza)
+  return t.map((p) => `${((p[3] / t.at(-1)![3]) * 1000).toFixed(1)},${(190 - ((p[2] - najniza) / raspon) * 170).toFixed(1)}`).join(' L')
+}
+
+/** Mjesto na ruti [lon, lat, visina] na zadanoj udaljenosti od početka. */
+export function naMetru(t: number[][], m: number) {
+  const i = Math.max(1, t.findIndex((p) => p[3] >= m)), a = t[i - 1], b = t[i]
+  const u = b[3] === a[3] ? 0 : (m - a[3]) / (b[3] - a[3])
+  return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u)
+}
+
+/** Najbliža točka rute: udaljenost do nje i metri od početka. */
+export function najblizi(t: number[][], lat: number, lon: number) {
+  let naj = { d: Infinity, m: 0 }
+  for (const p of t) { const d = udaljenost({ lat, lon }, { lat: p[1], lon: p[0] }); if (d < naj.d) naj = { d, m: p[3] } }
+  return naj
+}
+
 export const bezKvacica = (s: string) =>
   s.toLowerCase().replaceAll('đ', 'd').normalize('NFD').replace(/\p{M}/gu, '')
 

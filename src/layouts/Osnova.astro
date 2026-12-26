@@ -1,8 +1,9 @@
 ---
 import '../stil/osnova.css'
-import { adresa } from '../lib/stranica.ts'
-interface Props { naslov: string; opis: string; slika?: string }
-const { naslov, opis, slika } = Astro.props
+import font from '../stil/fontovi/brygada-1918-latin.woff2?url'
+import { adresa, KONTAKT } from '../lib/stranica.ts'
+interface Props { naslov: string; opis: string; slika?: string; klasa?: string }
+const { naslov, opis, slika, klasa } = Astro.props
 const put = Astro.url.pathname
 const veze = [['/', 'Rute'], ['/spremljeno/', 'Spremljeno']]
 ---
@@ -11,7 +12,7 @@ const veze = [['/', 'Rute'], ['/spremljeno/', 'Spremljeno']]
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{naslov === 'Utabano' ? 'Utabano: rute za trčanje, šetnju, planinarenje i bicikl' : `${naslov} · Utabano`}</title>
+    <title>{naslov === 'Utabano' ? 'Utabano: rute za trčanje, šetnju, planinarenje i bicikl' : `${naslov}, Utabano`}</title>
     <meta name="description" content={opis} />
     <meta property="og:title" content={naslov} />
     <meta property="og:description" content={opis} />
@@ -22,12 +23,13 @@ const veze = [['/', 'Rute'], ['/spremljeno/', 'Spremljeno']]
     <link rel="icon" href={adresa('/ikona.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={adresa('/ikona-192.png')} />
     <link rel="manifest" href={adresa('/manifest.webmanifest')} />
-    <meta name="theme-color" content="#123524" />
+    <meta name="theme-color" content="#dfe3da" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
+  <body class={klasa}>
     <a class="preskoci" href="#sadrzaj">Preskoči na sadržaj</a>
     <header class="zaglavlje">
-      <a class="logo" href={adresa('/')}><span class="markacija" aria-hidden="true"></span>Utabano</a>
+      <a class="logo" href={adresa('/')}>Utabano</a>
       <nav aria-label="Glavna navigacija">
         {veze.map(([h, t]) => <a href={adresa(h)} aria-current={put === adresa(h) ? 'page' : undefined}>{t}</a>)}
         <a class="hitno" href={adresa('/hitno/')} aria-current={put === adresa('/hitno/') ? 'page' : undefined}>Hitno 112</a>
@@ -43,6 +45,7 @@ const veze = [['/', 'Rute'], ['/spremljeno/', 'Spremljeno']]
         <a href={adresa('/uvjeti/')}>Uvjeti korištenja</a>
         <a href={adresa('/privatnost/')}>Privatnost</a>
         <a href={adresa('/kontakt/')}>Ispravak ili uklanjanje</a>
+        <a href={KONTAKT}>{KONTAKT.replace('mailto:', '')}</a>
       </nav>
     </footer>
     <script>

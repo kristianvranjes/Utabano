@@ -1,0 +1,6 @@
+---
+import { Image } from 'astro:assets'
+import type { Ruta } from '../lib/podaci.ts'
+const { s } = Astro.props as { s: Ruta['slike'][number] }
+---
+<figure><Image src={s.datoteka} alt={s.opis} width={1100} quality={70} /><figcaption>Foto: <a href={s.izvor}>{s.autor}</a>, <a href={s.licencaUrl}>{s.licenca}</a></figcaption></figure>

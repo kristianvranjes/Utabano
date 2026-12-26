@@ -1,9 +1,10 @@
 ---
-import { getImage, Image } from 'astro:assets'
+import { getImage } from 'astro:assets'
 import Osnova from '../../../layouts/Osnova.astro'
+import Slika from '../../../layouts/Slika.astro'
 import Tezina from '../../../layouts/Tezina.astro'
 import { sveRute, type Ruta } from '../../../lib/podaci.ts'
-import { AKTIVNOSTI, datum, km, oblik, vrijeme } from '../../../lib/ruta.ts'
+import { AKTIVNOSTI, datum, km, oblik, profil, vrijeme } from '../../../lib/ruta.ts'
 import { adresa, KONTAKT, PODLOGE, STATUSI } from '../../../lib/stranica.ts'
 
 export async function getStaticPaths() {
@@ -13,11 +14,7 @@ const { r } = Astro.props as { r: Ruta }
 const t = r.tocke, p = t[0]
 const visine = t.map((x) => x.ele)
 const najniza = Math.min(...visine), najvisa = Math.max(...visine)
-// Najmanje 50 m raspona, da ravna ruta ne izgleda kao brdo.
-const raspon = Math.max(50, najvisa - najniza)
-const X = (m: number) => ((m / r.metara) * 1000).toFixed(1)
-const Y = (e: number) => (190 - ((e - najniza) / raspon) * 170).toFixed(1)
-const crta = t.map((x) => `${X(x.m)},${Y(x.ele)}`).join(' L')
+const crta = profil(t.map((x) => [x.lon, x.lat, x.ele, x.m]))
 const datoteka = (v: string) => adresa(`/rute/${r.slug}/utabano-${r.slug}.${v}`)
 const og = await getImage({ src: r.slike[0].datoteka, width: 1200, height: 630, fit: 'cover', format: 'jpg' })
 const mjesta = [['Parking', r.parking, 'Nije nađen javni parking uz početak.'], ['Voda', r.voda, 'Nije nađena voda uz rutu. Ponesi svoju.'], ['Hrana', r.hrana, 'Nije nađeno mjesto za jelo uz rutu.']] as const
@@ -27,7 +24,8 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
 <Osnova naslov={r.naziv} opis={r.sazetak} slika={og.src}>
   <article class="ruta">
     <header>
-      <p class="mrvice"><a href={adresa('/')}>Sve rute</a> · {r.mjesto}, {r.regija}</p>
+      <div class="celo">
+      <p class="mrvice"><a href={adresa(`/#${r.slug}`)}>Sve rute</a>, {r.mjesto}, {r.regija}</p>
       <h1>{r.naziv}</h1>
       <p class="sazetak">{r.sazetak}</p>
       <p class:list={['status', r.status]}><strong>{STATUSI[r.status]}.</strong>{' '}
@@ -37,7 +35,7 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
         <div><dt>Uspon</dt><dd>{r.uspon} m</dd></div>
         <div><dt>Težina</dt><dd><Tezina razina={r.tezina} /></dd></div>
         <div><dt>Oblik</dt><dd>{oblik(t)}</dd></div>
-        {r.trajanja.map((x) => <div><dt>{AKTIVNOSTI[x.aktivnost]}</dt><dd>oko {vrijeme(x.min)}</dd></div>)}
+        {r.trajanja.map((x) => <div><dt>{AKTIVNOSTI[x.aktivnost]}</dt><dd>oko {vrijeme(x.min).replaceAll(' ', '\u00a0')}</dd></div>)}
       </dl>
       <div class="radnje">
         <a class="gumb glavni" href={vodi(p.lat, p.lon)} rel="noreferrer">Vodi me do početka</a>
@@ -45,6 +43,8 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
         <button type="button" class="gumb" id="obrisi" hidden>Obriši s uređaja</button>
       </div>
       <p id="spremi-stanje" role="status"></p>
+      </div>
+      <div class="slike"><Slika s={r.slike[0]} /></div>
     </header>
 
     <section aria-labelledby="n-karta" class="s-kartom">
@@ -64,9 +64,7 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
     </section>
 
     <section aria-labelledby="n-opis"><h2 id="n-opis">Zašto baš ova</h2><p>{r.opis}</p>
-      <div class="slike">{r.slike.map((s) => (
-        <figure><Image src={s.datoteka} alt={s.opis} width={1000} quality={70} /><figcaption>Foto: <a href={s.izvor}>{s.autor}</a>, <a href={s.licencaUrl}>{s.licenca}</a></figcaption></figure>
-      ))}</div>
+      {r.slike.length > 1 && <div class="slike">{r.slike.slice(1).map((s) => <Slika {s} />)}</div>}
     </section>
 
     {r.upozorenja.length > 0 && <section aria-labelledby="n-paz"><h2 id="n-paz">Prije polaska</h2><ul>{r.upozorenja.map((u) => <li>{u}</li>)}</ul></section>}
@@ -92,16 +90,16 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
 
     <aside class="napomena">
       <p><strong>U nevolji zovi 112.</strong> <a href={adresa('/hitno/')}>Pokaži moje koordinate</a>, radi i bez signala.</p>
-      <p>Na stazu ideš na vlastitu odgovornost. Stanje staze, vrijeme i dopuštenje prolaza mogu se promijeniti. <a href={KONTAKT}>Prijavi pogrešku</a>.</p>
+      <p>Na stazu ideš na vlastitu odgovornost. Stanje staze, vrijeme i dopuštenje prolaza mogu se promijeniti. <a href={`${KONTAKT}?subject=${encodeURIComponent(`Utabano, ruta ${r.naziv}`)}`}>Prijavi pogrešku</a>.</p>
     </aside>
-    <p class="za-ispis">Utabano · {new URL(adresa(`/rute/${r.slug}/`), Astro.site).href} · Karta i trasa © OpenStreetMap suradnici (ODbL), Protomaps</p>
+    <p class="za-ispis">Utabano, {new URL(adresa(`/rute/${r.slug}/`), Astro.site).href}. Karta i trasa © OpenStreetMap suradnici (ODbL), Protomaps</p>
   </article>
   <script type="application/json" id="podaci" set:html={JSON.stringify(zaKartu).replaceAll('<', '\\u003c')} />
 </Osnova>
 
 <script>
   import { adresa } from '../../../lib/stranica.ts'
-  import { km, udaljenost } from '../../../lib/ruta.ts'
+  import { km, naMetru, najblizi } from '../../../lib/ruta.ts'
   import { jeSpremljena, obrisiRutu, spremiRutu, verzijaRute } from '../../../skripte/offline.ts'
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!
   const { slug, naziv, tocke } = JSON.parse($('#podaci').textContent!) as { slug: string; naziv: string; tocke: number[][] }
@@ -110,9 +108,7 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
   let pomakni = (_: number[]) => {}
 
   function postavi(m: number) {
-    const i = Math.max(1, tocke.findIndex((t) => t[3] >= m))
-    const a = tocke[i - 1], b = tocke[i], u = b[3] === a[3] ? 0 : (m - a[3]) / (b[3] - a[3])
-    const t = [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u)
+    const t = naMetru(tocke, m)
     const tekst = `${km(m)}, ${Math.round(t[2])} m`
     klizac.value = String(m)
     klizac.setAttribute('aria-valuetext', tekst)
@@ -128,12 +124,6 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
     postavi(Math.min(duljina, Math.max(0, ((e.clientX - o.left) / o.width) * duljina)))
   })
 
-  const najblizi = (lat: number, lon: number) => {
-    let naj = { d: Infinity, m: 0 }
-    for (const t of tocke) { const d = udaljenost({ lat, lon }, { lat: t[1], lon: t[0] }); if (d < naj.d) naj = { d, m: t[3] } }
-    return naj
-  }
-
   async function ucitajKartu() {
     const { napraviKartu, dodajRute, oznaka } = await import('../../../skripte/karta.ts')
     const x = tocke.map((t) => t[0]), y = tocke.map((t) => t[1])
@@ -147,10 +137,10 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
       const tu = oznaka(karta, 'oznaka-tu', tocke[0])
       tu.getElement().style.visibility = 'hidden'
       pomakni = (t) => { tu.setLngLat([t[0], t[1]]); tu.getElement().style.visibility = '' }
-      karta.on('mousemove', 'rute-rub', (e) => postavi(najblizi(e.lngLat.lat, e.lngLat.lng).m))
+      karta.on('mousemove', 'rute-dodir', (e) => postavi(najblizi(tocke, e.lngLat.lat, e.lngLat.lng).m))
     })
     const javi = (e: { coords: GeolocationCoordinates }) => {
-      const { d, m } = najblizi(e.coords.latitude, e.coords.longitude)
+      const { d, m } = najblizi(tocke, e.coords.latitude, e.coords.longitude)
       $('#moja').textContent = d <= Math.max(30, e.coords.accuracy)
         ? `Na ruti si, ${km(m)} od početka i ${km(duljina - m)} do kraja.`
         : `Do najbliže točke rute imaš ${d < 1000 ? `${Math.round(d / 10) * 10} m` : km(d)} zračne linije.`
@@ -190,29 +180,31 @@ const vodi = (lat: number, lon: number) => `https://www.google.com/maps/dir/?api
 </script>
 
 <style is:global>
-  .ruta { max-width: 860px; margin: 0 auto; padding: 1.25rem var(--rub) }
-  .mrvice { margin: 0 0 1rem; color: var(--siva) } .sazetak { font-size: 1.2rem; max-width: 55ch; margin: 0 0 1rem }
-  .status { padding: .7rem 1rem; border-radius: 8px; background: var(--upozorenje); border: 1px solid #d9b840 }
-  .status.otvorena { background: #e2f3e6; border-color: #7fb08c } .status.zatvorena { background: #fde3e5; border-color: #d98a93 }
-  .brojevi { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .9rem 1.25rem; margin: 1.25rem 0 }
-  .brojevi dt, .korisno dt { color: var(--siva); font-size: .95rem } .brojevi dd { margin: 0; font-weight: 750; font-size: 1.15rem; font-variant-numeric: tabular-nums }
-  .radnje { display: flex; flex-wrap: wrap; gap: .6rem } .radnje .gumb { flex: 1 1 auto }
-  #spremi-stanje:empty, #moja:empty { display: none } #moja { font-weight: 650 }
-  #karta { height: min(62dvh, 520px); border-radius: 8px; overflow: hidden }
-  .profil { margin: 1rem 0 0 } .crtez { position: relative; height: 130px }
-  .crtez svg { width: 100%; height: 100%; display: block; border-bottom: 2px solid var(--siva) }
-  .ispuna { fill: #cfe0d4 } .crta { fill: none; stroke: var(--suma); stroke-width: 2.5 }
-  .crtez input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y }
-  .crtez:has(input:focus-visible) { outline: 3px solid var(--crvena); outline-offset: 3px }
-  .pokaz { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--crvena); opacity: 0; pointer-events: none }
-  .profil figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-top: .4rem; font-variant-numeric: tabular-nums }
-  .slike { display: grid; gap: 1rem } .slike figure { margin: 0 } .slike img { width: 100%; border-radius: 8px } .slike figcaption, .sitno { font-size: .92rem; color: var(--siva); margin-top: .35rem }
+  .ruta { max-width: 1320px; margin: 0 auto; padding: 1rem var(--rub) 0 }
+  .celo { max-width: 40rem } .ruta h1 { font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.4rem) }
+  .mrvice { margin: 0 0 1.2rem; color: var(--siva) } .sazetak { font-size: 1.35rem; line-height: 1.4; margin: 0 0 1.2rem }
+  .status { padding: .8rem 1rem; border-radius: 4px; background: var(--upozorenje) }
+  .status.otvorena { background: #c9d8c0 } .status.zatvorena { background: #ecc9bd }
+  .brojevi { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem 1.5rem; margin: 1.6rem 0 }
+  .brojevi dt, .korisno dt { color: var(--siva) } .brojevi dd { margin: 0; font-weight: 600; font-size: 1.35rem; line-height: 1.25; font-variant-numeric: tabular-nums }
+  .ruta .radnje .gumb { flex: 1 1 auto }
+  #spremi-stanje:empty, #moja:empty { display: none } #moja { font-weight: 600 }
+  #karta { height: min(70dvh, 640px) } .s-kartom { margin-top: 3.5rem }
+  .profil { margin: 0 } .profil .crtez { height: 150px }
+  .profil figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-top: .5rem; font-variant-numeric: tabular-nums }
+  .slike { display: grid; gap: 1rem } .celo + .slike { margin-top: 1.6rem } .slike figure { margin: 0 } .slike img { width: 100% } .slike figcaption, .sitno { font-size: 1rem; color: var(--siva); margin-top: .4rem }
+  .ruta > section:not(.s-kartom) > * { max-width: 44rem } .ruta li { margin-bottom: .3rem }
   .korisno { display: grid; gap: 1rem; margin: 0 } .korisno dd { margin: 0 } .korisno ul { margin: 0; padding: 0; list-style: none } .korisno a { min-height: 44px; display: inline-flex; align-items: center }
-  .napomena { margin-top: 2rem } .za-ispis { display: none }
+  .ruta .napomena { margin-top: 2.5rem; max-width: 44rem } .za-ispis { display: none }
   @media (min-width: 640px) { .korisno > div { display: grid; grid-template-columns: 10rem 1fr } }
+  @media (min-width: 1000px) {
+    .s-kartom { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0 3.5rem; align-items: end } .s-kartom > h2 { grid-column: 1 / -1 } #karta { grid-row: 2 / 4 } #moja { grid-column: 2; align-self: start } .s-kartom .profil { grid-column: 2; grid-row: 3 } .profil .crtez { height: 260px }
+    .ruta > header { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start } .ruta > header .slike { margin: 0 calc(-1 * var(--rub)) 0 0 }
+    .ruta > header img { height: min(82dvh, 760px); object-fit: cover }
+  }
   @media print {
     @page { size: A4; margin: 12mm }
-    :root { font-size: 10pt } h1 { font-size: 20pt } h2 { margin-top: 1em; font-size: 13pt }
+    :root { font-size: 10pt; background: #fff } .ruta > header, .s-kartom { display: block } .s-kartom { margin-top: 1rem } h1 { font-size: 20pt } h2 { margin-top: 1em; font-size: 13pt }
     .zaglavlje, .podnozje, .radnje, .preuzmi, .preskoci, .mrvice, .slike, #ocitanje, .pokaz, .maplibregl-ctrl-top-right { display: none !important }
     .ruta { max-width: none; padding: 0 } #karta { height: auto; break-inside: avoid } #karta img { width: 100%; height: auto }
     .crtez { height: 26mm } .crtez input { display: none } section, .napomena { break-inside: avoid } .korisno a { min-height: 0 } .korisno { gap: .3rem } a { text-decoration: none }

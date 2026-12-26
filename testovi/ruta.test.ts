@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { bezKvacica, citajGpx, oblik, tezina, trajanje, uGpx, uKml, usponSilazak, vrijeme } from '../src/lib/ruta.ts'
+import { bezKvacica, citajGpx, oblik, tezina, trajanje, uGpx, uKml, usponSilazak, vrijeme, najblizi, naMetru, profil } from '../src/lib/ruta.ts'
 
 const gpx = (t: number[][]) => t.map(([lat, lon, ele]) => `<trkpt lat="${lat}" lon="${lon}"><ele>${ele}</ele></trkpt>`).join('')
 
@@ -55,4 +55,13 @@ test('svaka ruta ima ispravan GPX i kartu za offline', () => {
     for (let i = 1; i < t.length; i++) assert.ok(t[i].m - t[i - 1].m < 1000, `${slug}: rupa u tragu`)
     assert.ok(fs.existsSync(`public/karte/${slug}.pmtiles`), `${slug}: nema karte`)
   }
+})
+
+test('profil, mjesto na ruti i najbliža točka', () => {
+  const t = [[16, 45.8, 100, 0], [16.01, 45.8, 200, 1000], [16.02, 45.8, 150, 2000]]
+  assert.equal(profil(t), '0.0,190.0 L500.0,20.0 L1000.0,105.0')
+  assert.deepEqual(naMetru(t, 0), [16, 45.8, 100])
+  assert.equal(naMetru(t, 500)[2], 150)
+  assert.equal(naMetru(t, 2000)[2], 150)
+  assert.equal(najblizi(t, 45.801, 16.0101).m, 1000)
 })

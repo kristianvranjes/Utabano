@@ -12,7 +12,7 @@ const offline = {
       const sve = fs.readdirSync(dist, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile())
         .map((f) => path.relative(dist, path.join(f.parentPath, f.name)).replaceAll('\\', '/'))
-      const kod = sve.filter((f) => /^_astro\/.*\.(js|mjs|css)$/.test(f))
+      const kod = sve.filter((f) => /^_astro\/.*\.(js|mjs|css|woff2)$/.test(f))
       const karta = sve.filter((f) => f.startsWith('karta-stil/'))
       const verzija = String(Date.now())
       fs.writeFileSync(path.join(dist, 'offline.json'), JSON.stringify({ verzija, datoteke: [...kod, ...karta] }))
